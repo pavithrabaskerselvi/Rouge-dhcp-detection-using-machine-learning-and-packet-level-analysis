@@ -76,7 +76,9 @@ class DHCPFeatureExtractor:
         
         # Time gap features (requires sorted data)
         if len(original_df) > 1:
-            time_diffs = original_df['timestamp'].diff().dt.total_seconds().fillna(0)
+            # Ensure timestamp is datetime
+            timestamps = pd.to_datetime(original_df['timestamp'])
+            time_diffs = timestamps.diff().dt.total_seconds().fillna(0)
             features_df['time_gap'] = time_diffs
             features_df['time_gap_log'] = np.log1p(time_diffs)  # Log transform for skewed data
         else:

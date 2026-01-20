@@ -85,8 +85,8 @@ def add_derived_features(df):
     df['mac_vendor'] = df['src_mac'].apply(mac_vendor_code)
     
     # Transaction ID patterns
-    df['xid_high_byte'] = (df['transaction_id'] >> 24) & 0xFF
-    df['xid_pattern'] = df['transaction_id'] % 256
+    df['xid_high_byte'] = df['transaction_id'].apply(lambda x: (x >> 24) & 0xFF)
+    df['xid_pattern'] = df['transaction_id'].apply(lambda x: x % 256)
     
     return df
 

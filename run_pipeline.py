@@ -54,16 +54,21 @@ def check_dependencies():
     """Check if required dependencies are installed"""
     print("Checking dependencies...")
     
-    required_packages = [
-        'pandas', 'numpy', 'scikit-learn', 
-        'flask', 'scapy', 'joblib'
-    ]
+    # Map package names to import names
+    package_imports = {
+        'pandas': 'pandas',
+        'numpy': 'numpy', 
+        'scikit-learn': 'sklearn',
+        'flask': 'flask',
+        'scapy': 'scapy',
+        'joblib': 'joblib'
+    }
     
     missing_packages = []
     
-    for package in required_packages:
+    for package, import_name in package_imports.items():
         try:
-            __import__(package)
+            __import__(import_name)
             print(f"✅ {package} is installed")
         except ImportError:
             print(f"❌ {package} is missing")
@@ -71,8 +76,19 @@ def check_dependencies():
     
     if missing_packages:
         print(f"\nMissing packages: {missing_packages}")
-        print("Please install them using: pip install -r requirements.txt")
-        return False
+        print("Installing missing packages...")
+        
+        # Try to install missing packages
+        for package in missing_packages:
+            install_cmd = f"python -m pip install {package}"
+            print(f"Installing {package}...")
+            result = subprocess.run(install_cmd, shell=True, capture_output=True, text=True)
+            if result.returncode == 0:
+                print(f"✅ {package} installed successfully")
+            else:
+                print(f"❌ Failed to install {package}")
+                print(result.stderr)
+                return False
     
     return True
 
