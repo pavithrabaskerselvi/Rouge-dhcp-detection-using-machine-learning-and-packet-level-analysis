@@ -101,7 +101,16 @@ class DHCPRogueDetector:
         
         # Predictions
         y_pred = self.model.predict(X_test)
-        y_pred_proba = self.model.predict_proba(X_test)[:, 1]
+        
+        # Handle probability prediction for single class case
+        try:
+            y_pred_proba = self.model.predict_proba(X_test)
+            if y_pred_proba.shape[1] > 1:
+                y_pred_proba = y_pred_proba[:, 1]
+            else:
+                y_pred_proba = y_pred_proba[:, 0]
+        except (IndexError, AttributeError):
+            y_pred_proba = y_pred.astype(float)
         
         # Classification report
         print("\nClassification Report:")
@@ -113,8 +122,12 @@ class DHCPRogueDetector:
         
         # ROC AUC score
         try:
-            auc_score = roc_auc_score(y_test, y_pred_proba)
-            print(f"\nROC AUC Score: {auc_score:.4f}")
+            if len(set(y_test)) > 1:  # Only compute AUC if we have both classes
+                auc_score = roc_auc_score(y_test, y_pred_proba)
+                print(f"\nROC AUC Score: {auc_score:.4f}")
+            else:
+                print("\nROC AUC Score: Cannot compute (single class in test set)")
+                auc_score = None
         except ValueError:
             print("\nROC AUC Score: Cannot compute (single class in test set)")
             auc_score = None

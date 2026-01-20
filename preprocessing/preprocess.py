@@ -114,6 +114,10 @@ def create_sample_labels(df, output_path="../data/labeled_data.csv"):
             is_rogue = 1
         elif row['hour'] < 6 or row['hour'] > 22:  # Unusual hours (simple heuristic)
             is_rogue = 1
+        elif '172.16.0.1' in row['server_ip']:  # Different subnet server (suspicious)
+            is_rogue = 1
+        elif '10.0.0.2' in row['server_ip']:  # Another suspicious server
+            is_rogue = 1
         
         labels.append(is_rogue)
     
