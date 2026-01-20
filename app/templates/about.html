@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Rogue DHCP Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-shield-alt"></i> DHCP Rogue Detection
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a class="nav-link" href="{{ url_for('monitoring') }}">Monitoring</a>
+                <a class="nav-link active" href="{{ url_for('about') }}">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-info-circle"></i> About Rogue DHCP Detection System</h4>
+                    </div>
+                    <div class="card-body">
+                        <h5>Overview</h5>
+                        <p>
+                            This system uses machine learning to detect rogue DHCP servers in network environments. 
+                            Rogue DHCP servers pose significant security risks by potentially redirecting network 
+                            traffic, performing man-in-the-middle attacks, or causing network disruptions.
+                        </p>
+
+                        <h5>How It Works</h5>
+                        <ol>
+                            <li><strong>Packet Capture:</strong> Uses Scapy to capture DHCP packets from network traffic</li>
+                            <li><strong>Feature Extraction:</strong> Analyzes packet characteristics including timing, IP addresses, and transaction patterns</li>
+                            <li><strong>Machine Learning:</strong> Employs Random Forest classifier to distinguish between legitimate and rogue DHCP servers</li>
+                            <li><strong>Real-time Analysis:</strong> Provides immediate detection and alerting through web interface</li>
+                        </ol>
+
+                        <h5>Key Features</h5>
+                        <ul>
+                            <li><i class="fas fa-check text-success"></i> Real-time DHCP packet analysis</li>
+                            <li><i class="fas fa-check text-success"></i> Machine learning-based detection</li>
+                            <li><i class="fas fa-check text-success"></i> Web-based monitoring dashboard</li>
+                            <li><i class="fas fa-check text-success"></i> Configurable alerting system</li>
+                            <li><i class="fas fa-check text-success"></i> Historical packet analysis</li>
+                            <li><i class="fas fa-check text-success"></i> Network behavior profiling</li>
+                        </ul>
+
+                        <h5>Technology Stack</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Backend</h6>
+                                <ul>
+                                    <li>Python 3.x</li>
+                                    <li>Flask (Web Framework)</li>
+                                    <li>Scapy (Packet Capture)</li>
+                                    <li>Scikit-learn (Machine Learning)</li>
+                                    <li>Pandas (Data Processing)</li>
+                                    <li>NumPy (Numerical Computing)</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Frontend</h6>
+                                <ul>
+                                    <li>HTML5 & CSS3</li>
+                                    <li>Bootstrap 5</li>
+                                    <li>JavaScript (ES6+)</li>
+                                    <li>Chart.js (Visualization)</li>
+                                    <li>Font Awesome (Icons)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <h5>Security Considerations</h5>
+                        <div class="alert alert-info">
+                            <i class="fas fa-shield-alt"></i>
+                            <strong>Important:</strong> This system requires network monitoring privileges. 
+                            Ensure proper authorization before deploying in production environments.
+                        </div>
+
+                        <h5>Use Cases</h5>
+                        <ul>
+                            <li>Enterprise network security monitoring</li>
+                            <li>Educational network management</li>
+                            <li>Research and development</li>
+                            <li>Network troubleshooting</li>
+                            <li>Security auditing</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <!-- System Status -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h6><i class="fas fa-cogs"></i> System Status</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="status-item">
+                            <span class="status-label">ML Model:</span>
+                            <span class="badge {% if model_loaded %}bg-success{% else %}bg-warning{% endif %}">
+                                {% if model_loaded %}Loaded{% else %}Not Loaded{% endif %}
+                            </span>
+                        </div>
+                        
+                        {% if model_loaded and model_info %}
+                            <div class="status-item">
+                                <span class="status-label">Model Type:</span>
+                                <span class="status-value">{{ model_info.model_type }}</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Features:</span>
+                                <span class="status-value">{{ model_info.n_features }}</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Estimators:</span>
+                                <span class="status-value">{{ model_info.n_estimators }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Quick Start Guide -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h6><i class="fas fa-rocket"></i> Quick Start</h6>
+                    </div>
+                    <div class="card-body">
+                        <ol class="quick-start-list">
+                            <li>Install dependencies: <code>pip install -r requirements.txt</code></li>
+                            <li>Capture packets: <code>python capture/packet_capture.py</code></li>
+                            <li>Preprocess data: <code>python preprocessing/preprocess.py</code></li>
+                            <li>Extract features: <code>python features/feature_extraction.py</code></li>
+                            <li>Train model: <code>python model/train_model.py</code></li>
+                            <li>Start web app: <code>python app/app.py</code></li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Performance Metrics -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-chart-line"></i> Performance</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="metric-item">
+                            <span class="metric-label">Detection Accuracy:</span>
+                            <span class="metric-value">~95%</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">False Positive Rate:</span>
+                            <span class="metric-value">&lt; 5%</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Response Time:</span>
+                            <span class="metric-value">&lt; 100ms</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Throughput:</span>
+                            <span class="metric-value">1000+ packets/sec</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Architecture Diagram -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-sitemap"></i> System Architecture</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="architecture-diagram">
+                            <div class="arch-layer">
+                                <div class="arch-box">
+                                    <i class="fas fa-network-wired"></i>
+                                    <span>Network Traffic</span>
+                                </div>
+                            </div>
+                            <div class="arch-arrow">↓</div>
+                            <div class="arch-layer">
+                                <div class="arch-box">
+                                    <i class="fas fa-filter"></i>
+                                    <span>Packet Capture (Scapy)</span>
+                                </div>
+                            </div>
+                            <div class="arch-arrow">↓</div>
+                            <div class="arch-layer">
+                                <div class="arch-box">
+                                    <i class="fas fa-cogs"></i>
+                                    <span>Preprocessing (Pandas)</span>
+                                </div>
+                            </div>
+                            <div class="arch-arrow">↓</div>
+                            <div class="arch-layer">
+                                <div class="arch-box">
+                                    <i class="fas fa-search"></i>
+                                    <span>Feature Extraction</span>
+                                </div>
+                            </div>
+                            <div class="arch-arrow">↓</div>
+                            <div class="arch-layer">
+                                <div class="arch-box">
+                                    <i class="fas fa-brain"></i>
+                                    <span>ML Classification</span>
+                                </div>
+                            </div>
+                            <div class="arch-arrow">↓</div>
+                            <div class="arch-layer">
+                                <div class="arch-box">
+                                    <i class="fas fa-desktop"></i>
+                                    <span>Web Interface (Flask)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

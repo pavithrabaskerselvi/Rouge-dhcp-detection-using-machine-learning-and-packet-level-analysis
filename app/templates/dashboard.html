@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rogue DHCP Detection Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-shield-alt"></i> DHCP Rogue Detection
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a class="nav-link" href="{{ url_for('monitoring') }}">Monitoring</a>
+                <a class="nav-link" href="{{ url_for('about') }}">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Status Alert -->
+        <div class="row mb-4">
+            <div class="col-12">
+                {% if model_loaded %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> ML Model Status: <strong>Active</strong>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> ML Model Status: <strong>Not Loaded</strong> - Please train the model first
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }} alert-dismissible fade show" role="alert">
+                        {{ message|safe }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Analysis Result -->
+        {% if analysis_result %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-search"></i> Analysis Result</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert {{ analysis_result.alert_class }}">
+                                {{ analysis_result.message|safe }}
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Packet Details:</h6>
+                                    <ul class="list-unstyled">
+                                        <li><strong>OP Code:</strong> {{ analysis_result.packet_data.op_code }}</li>
+                                        <li><strong>Transaction ID:</strong> {{ analysis_result.packet_data.transaction_id }}</li>
+                                        <li><strong>Server IP:</strong> {{ analysis_result.packet_data.server_ip }}</li>
+                                        <li><strong>Source IP:</strong> {{ analysis_result.packet_data.src_ip }}</li>
+                                        <li><strong>Source MAC:</strong> {{ analysis_result.packet_data.src_mac }}</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Prediction Details:</h6>
+                                    <ul class="list-unstyled">
+                                        <li><strong>Rogue Probability:</strong> {{ "%.2f%%"|format(analysis_result.result.probability_rogue * 100) }}</li>
+                                        <li><strong>Legitimate Probability:</strong> {{ "%.2f%%"|format(analysis_result.result.probability_legitimate * 100) }}</li>
+                                        <li><strong>Confidence:</strong> {{ "%.2f%%"|format(analysis_result.result.confidence * 100) }}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="row">
+            <!-- DHCP Packet Analysis Form -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-network-wired"></i> Analyze DHCP Packet</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="{{ url_for('analyze_packet') }}">
+                            <div class="mb-3">
+                                <label for="op_code" class="form-label">DHCP OP Code</label>
+                                <select class="form-select" id="op_code" name="op_code" required>
+                                    <option value="1">1 - BOOTREQUEST</option>
+                                    <option value="2">2 - BOOTREPLY</option>
+                                </select>
+                                <div class="form-text">1 = Client request, 2 = Server response</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="transaction_id" class="form-label">Transaction ID (XID)</label>
+                                <input type="number" class="form-control" id="transaction_id" name="transaction_id" 
+                                       placeholder="e.g., 123456789" min="0" max="4294967295" required>
+                                <div class="form-text">32-bit transaction identifier</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="server_ip" class="form-label">Server IP Address</label>
+                                <input type="text" class="form-control" id="server_ip" name="server_ip" 
+                                       placeholder="e.g., 192.168.1.1" pattern="^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$">
+                                <div class="form-text">DHCP server IP address</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="src_ip" class="form-label">Source IP Address</label>
+                                <input type="text" class="form-control" id="src_ip" name="src_ip" 
+                                       placeholder="e.g., 192.168.1.100" pattern="^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$">
+                                <div class="form-text">Client IP address</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="src_mac" class="form-label">Source MAC Address</label>
+                                <input type="text" class="form-control" id="src_mac" name="src_mac" 
+                                       placeholder="e.g., 00:11:22:33:44:55" 
+                                       pattern="^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$">
+                                <div class="form-text">Client MAC address</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="your_ip" class="form-label">Your IP Address (Optional)</label>
+                                <input type="text" class="form-control" id="your_ip" name="your_ip" 
+                                       placeholder="e.g., 192.168.1.50" pattern="^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$">
+                                <div class="form-text">Client IP address from DHCP</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="gateway_ip" class="form-label">Gateway IP Address (Optional)</label>
+                                <input type="text" class="form-control" id="gateway_ip" name="gateway_ip" 
+                                       placeholder="e.g., 192.168.1.1" pattern="^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$">
+                                <div class="form-text">Gateway IP address</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" {% if not model_loaded %}disabled{% endif %}>
+                                <i class="fas fa-search"></i> Analyze Packet
+                            </button>
+                            
+                            {% if not model_loaded %}
+                                <div class="form-text text-warning mt-2">
+                                    <i class="fas fa-exclamation-triangle"></i> Model must be trained before analysis
+                                </div>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Packets -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-history"></i> Recent DHCP Packets</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_packets %}
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>OP</th>
+                                            <th>Server IP</th>
+                                            <th>Source MAC</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for packet in recent_packets %}
+                                            <tr>
+                                                <td>{{ packet.timestamp.split(' ')[1][:8] if ' ' in packet.timestamp else packet.timestamp[:8] }}</td>
+                                                <td>{{ packet.op_code }}</td>
+                                                <td>{{ packet.server_ip }}</td>
+                                                <td>{{ packet.src_mac[:8] }}...</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center text-muted">
+                                <i class="fas fa-inbox fa-3x mb-3"></i>
+                                <p>No recent packets found</p>
+                                <small>Start packet capture to see data here</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6><i class="fas fa-bolt"></i> Quick Actions</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary btn-sm" onclick="fillSampleData()">
+                                <i class="fas fa-flask"></i> Load Sample Data
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="clearForm()">
+                                <i class="fas fa-eraser"></i> Clear Form
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Row -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-bar"></i> System Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <h4 class="text-primary">{{ recent_packets|length }}</h4>
+                                    <p class="text-muted">Recent Packets</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <h4 class="text-success">{% if model_loaded %}Active{% else %}Inactive{% endif %}</h4>
+                                    <p class="text-muted">Detection Status</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <h4 class="text-info">ML</h4>
+                                    <p class="text-muted">Detection Method</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <h4 class="text-warning">Real-time</h4>
+                                    <p class="text-muted">Analysis Mode</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function fillSampleData() {
+            document.getElementById('op_code').value = '2';
+            document.getElementById('transaction_id').value = '123456789';
+            document.getElementById('server_ip').value = '192.168.1.1';
+            document.getElementById('src_ip').value = '192.168.1.100';
+            document.getElementById('src_mac').value = '00:11:22:33:44:55';
+            document.getElementById('your_ip').value = '192.168.1.50';
+            document.getElementById('gateway_ip').value = '192.168.1.1';
+        }
+
+        function clearForm() {
+            document.querySelector('form').reset();
+        }
+
+        // Auto-refresh recent packets every 30 seconds
+        setInterval(function() {
+            fetch('/api/recent_packets?limit=10')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.packets && data.packets.length > 0) {
+                        location.reload();
+                    }
+                })
+                .catch(error => console.log('Auto-refresh error:', error));
+        }, 30000);
+    </script>
+</body>
+</html>
